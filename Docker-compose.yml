@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  scraper:
+    build: .
+    environment:
+      - SQLITE_DB=jumia_data.db
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - .:/app
+
+    command: scrapy crawl products
+
+  db_viewer: 
+    image: coleifer/sqlite-web
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/data:ro 
+    environment:
+      - SQLITE_DATABASE=jumia_data.db
+    depends_on:
+      - scraper

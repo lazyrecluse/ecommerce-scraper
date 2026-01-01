@@ -29,7 +29,7 @@ class JumiascraperPipeline:
             new_price TEXT,
             old_price TEXT,
             discount TEXT,
-            url TEXT
+            url TEXT UNIQUE
         )
     """)
         self.conn.commit()
@@ -41,12 +41,12 @@ class JumiascraperPipeline:
                 adapter.get('discount'),
                 adapter.get('url')]
         self.cur.execute('''
-                         INSERT INTO jumia_products(name, new_price,
+                         INSERT OR REPLACE INTO jumia_products(name, new_price,
                          old_price, discount, url) VALUES (?, ?, ?, ?, ?)''', data)
-        self.conn.commit()
         return item
 
     def close_spider(self, spider):
+        self.conn.commit()
         self.cur.close()
         self.conn.close()
         
